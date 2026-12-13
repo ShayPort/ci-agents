@@ -1,0 +1,19 @@
+# port-registry:
+#   collect: false
+#   trap: bot-not-agent
+#   why: actions/stale is a bot. A bot is not an LLM agent loop.
+
+name: Close stale issues
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 60
+          days-before-close: 14

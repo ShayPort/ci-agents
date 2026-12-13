@@ -1,0 +1,19 @@
+# port-registry:
+#   collect: false
+#   trap: deploy
+#   why: Deploy job. No agent loop.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Deploy the app. This is not an agent."

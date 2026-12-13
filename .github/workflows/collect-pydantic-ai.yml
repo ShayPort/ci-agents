@@ -1,0 +1,42 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: pydantic-ai
+#   why: A step runs a script that imports pydantic_ai.Agent.
+#   collect_from_this_file:
+#     - engine_step: python scripts/pydantic_agent.py
+#     - triggers: workflow_dispatch
+#     - port_can_dispatch: true
+#     - secret_names: OPENAI_API_KEY
+#   collect_with:
+#     - scripts/pydantic_agent.py
+#   medium_confirm:
+#     - requirements.txt  # lists pydantic-ai
+
+name: Pydantic AI agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for Pydantic AI
+        required: true
+        type: string
+
+jobs:
+  pydantic-ai:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run Pydantic AI
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PROMPT: ${{ github.event.inputs.prompt }}
+        run: python scripts/pydantic_agent.py

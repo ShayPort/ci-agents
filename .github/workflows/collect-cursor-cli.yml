@@ -1,0 +1,53 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: cursor-cli
+#   why: A step runs the Cursor CLI in print mode (`agent -p`).
+#   collect_from_this_file:
+#     - engine_step: agent -p
+#     - triggers: issues labeled, workflow_dispatch
+#     - port_can_dispatch: true
+#     - dispatch_inputs: prompt
+#     - secret_names: CURSOR_API_KEY
+# Source shape: https://cursor.com/docs/cli/github-actions
+
+name: Cursor CLI agent
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for the Cursor agent
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  cursor:
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'run-cursor'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Cursor CLI
+        run: |
+          curl https://cursor.com/install -fsS | bash
+          echo "$HOME/.cursor/bin" >> "$GITHUB_PATH"
+
+      - name: Run Cursor Agent
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TASK: ${{ github.event.inputs.prompt || github.event.issue.title }}
+        run: |
+          agent -p "$TASK. Open a pull request with the changes." --model gpt-5

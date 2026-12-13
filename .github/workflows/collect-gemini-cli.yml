@@ -1,0 +1,52 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: gemini-cli-action
+#   why: Job uses google-github-actions/run-gemini-cli.
+#   collect_from_this_file:
+#     - engine_step: google-github-actions/run-gemini-cli@v0
+#     - triggers: issue_comment, pull_request
+#     - port_can_dispatch: false
+#     - secret_names: GEMINI_API_KEY, GITHUB_TOKEN
+#   collect_with:
+#     - GEMINI.md
+#   do_not_collect_first_version:
+#     - GEMINI.md   # same role as CLAUDE.md: rules, not discovery
+# Source shape: https://github.com/google-github-actions/run-gemini-cli
+
+name: Gemini CLI assistant
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  gemini:
+    if: |
+      github.event_name == 'pull_request' ||
+      contains(github.event.comment.body, '@gemini-cli')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Gemini CLI
+        id: gemini
+        uses: google-github-actions/run-gemini-cli@v0
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            You are a coding agent in GitHub Actions.
+            Event: ${{ github.event_name }}
+            Task: ${{ github.event.comment.body || github.event.pull_request.title }}
+            Review or change the repository as asked. Open or comment on a pull request.
+          settings: |
+            {"model":{"maxSessionTurns":20}}

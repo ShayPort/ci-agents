@@ -1,0 +1,20 @@
+# port-registry:
+#   collect: false
+#   trap: automation
+#   why: Label rules are deterministic. Do not collect because the file is in .github/workflows/.
+
+name: Pull request labeler
+
+on:
+  pull_request_target:
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@v5
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}

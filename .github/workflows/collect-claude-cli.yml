@@ -1,0 +1,55 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: agent-cli-step
+#   why: A step runs the headless Claude CLI (claude -p). No marketplace action.
+#   collect_from_this_file:
+#     - engine_step: claude -p
+#     - triggers: workflow_dispatch, issues labeled
+#     - port_can_dispatch: true
+#     - dispatch_inputs: prompt
+#     - secret_names: ANTHROPIC_API_KEY
+#   collect_with: []
+
+name: Claude CLI headless
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for Claude CLI
+        required: true
+        type: string
+  issues:
+    types: [labeled]
+
+jobs:
+  claude-cli:
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'run-claude'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Claude CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run Claude in print mode
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TASK: ${{ github.event.inputs.prompt || github.event.issue.title }}
+        run: |
+          claude -p "$TASK" \
+            --allowedTools "Read,Edit,Bash,Write" \
+            --max-turns 15 \
+            --output-format json > claude-result.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-transcript
+          path: claude-result.json

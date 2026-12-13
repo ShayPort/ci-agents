@@ -1,0 +1,18 @@
+# port-registry:
+#   collect: false
+#   trap: policy-gate
+#   why: Checks PR title format. Deterministic gate. Fits CI, not an agent.
+
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+jobs:
+  conventional:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

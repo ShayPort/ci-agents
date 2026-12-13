@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"]
+    },
+    "port": {
+      "url": "https://api.getport.io/v1/mcp",
+      "auth": "bearer"
+    }
+  }
+}

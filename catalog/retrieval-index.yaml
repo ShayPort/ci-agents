@@ -1,0 +1,53 @@
+# Machine-readable map of this mock repository.
+# Humans: read README.md first.
+# Scanners: walk .github/workflows/*.yml and apply the sign rules in README.md.
+
+version: 1
+source_spec: https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37
+
+sign_rules:
+  strong:
+    - uses matches anthropics/claude-code-action
+    - uses matches google-github-actions/run-gemini-cli
+    - uses matches openai/codex-action
+    - uses matches Factory-AI/droid-action
+    - uses matches google-labs-code/jules-invoke
+    - uses matches github/gh-aw-actions
+    - run contains "claude -p"
+    - run contains "droid exec"
+    - run contains "agent -p" and env contains CURSOR_API_KEY
+    - run script imports an agent SDK
+    - file is .gitlab/duo/agent-config.yml
+    - file is .github/workflows/*.lock.yml with gh-aw-metadata
+  medium:
+    - dependency file lists an agent SDK AND the job runs a repository script
+    - job name is copilot-setup-steps
+    - job assigns copilot-swe-agent[bot] or another GitHub app coding agent
+  weak_do_not_collect_alone:
+    - secret name ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, FACTORY_API_KEY
+    - file CLAUDE.md, GEMINI.md, AGENTS.md, .claude/settings.json
+    - the word agent in a workflow or job name
+
+collect_first_version:
+  - workflow file (path, hash, last commit)
+  - agent code named in run:
+  - skills relative to working folder
+  - MCP servers from agent code or .mcp.json (names, url or command, auth type; never secret values)
+  - sub-agents from .claude/agents/*.md or agent code
+  - owner from GitHub team (not a file)
+
+do_not_collect_first_version:
+  - package.json
+  - requirements.txt
+  - CLAUDE.md
+  - GEMINI.md
+  - AGENTS.md
+  - .claude/settings.json
+  - CODEOWNERS
+  - slash commands
+  - secret values
+
+port_can_start_when:
+  - on.workflow_dispatch is present (collect input names)
+  - on.repository_dispatch is present (collect event types)
+  - comment: Port cannot start an @mention-only agent in a direct way

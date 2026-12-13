@@ -1,0 +1,20 @@
+# port-registry:
+#   collect: false
+#   trap: notification
+#   why: Sends a Slack message. No model. No tools loop.
+
+name: Slack notify
+
+on:
+  workflow_run:
+    workflows: ["CI tests"]
+    types: [completed]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Slack
+        run: echo "Notify Slack. This is not an agent."
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}

@@ -1,0 +1,38 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: crewai
+#   why: A step runs a script that imports crewai.
+#   collect_from_this_file:
+#     - engine_step: python scripts/crewai_agent.py
+#     - triggers: schedule
+#     - port_can_dispatch: false
+#     - secret_names: OPENAI_API_KEY
+#   collect_with:
+#     - scripts/crewai_agent.py
+#   medium_confirm:
+#     - requirements.txt  # lists crewai
+
+name: CrewAI nightly planner
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+
+jobs:
+  crew:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run CrewAI
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/crewai_agent.py
