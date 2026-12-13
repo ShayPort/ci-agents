@@ -1,0 +1,36 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: claude-code-action
+#   why: Same strong action sign, but the runner is self-hosted.
+#   collect_from_this_file:
+#     - runner: self-hosted (labels: [self-hosted, linux, x64, factory])
+#     - port_can_dispatch: true
+#     - secret_names: ANTHROPIC_API_KEY
+# Spec: Port cannot connect to the runner. The runner connects out to GitHub.
+
+name: Claude on self-hosted runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for the agent
+        required: true
+        type: string
+
+jobs:
+  claude:
+    runs-on: [self-hosted, linux, x64, factory]
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: ${{ github.event.inputs.prompt }}

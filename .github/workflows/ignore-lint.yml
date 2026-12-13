@@ -1,0 +1,17 @@
+# port-registry:
+#   collect: false
+#   trap: normal-ci
+#   why: Deterministic lint. Practitioners keep lint outside the model.
+
+name: Lint
+
+on:
+  pull_request:
+
+jobs:
+  eslint:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx eslint . --max-warnings=0 || echo "mock lint"

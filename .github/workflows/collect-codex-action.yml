@@ -1,0 +1,64 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: openai-codex-action
+#   why: Job uses openai/codex-action. That action runs `codex exec`.
+#   collect_from_this_file:
+#     - engine_step: openai/codex-action@v1
+#     - triggers: pull_request
+#     - port_can_dispatch: false
+#     - secret_names: OPENAI_API_KEY
+#   collect_with:
+#     - .github/codex/prompts/review.md   # prompt-file input
+# Source shape: https://github.com/openai/codex-action
+
+name: Codex pull request review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  codex:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: read
+    outputs:
+      final_message: ${{ steps.run_codex.outputs.final-message }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          persist-credentials: false
+
+      - name: Run Codex
+        id: run_codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":workspace"
+          prompt-file: .github/codex/prompts/review.md
+          output-file: codex-output.md
+
+  post_feedback:
+    runs-on: ubuntu-latest
+    needs: codex
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (needs.codex.outputs.final_message != '')
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Post Codex feedback
+        uses: actions/github-script@v7
+        env:
+          CODEX_FINAL_MESSAGE: ${{ needs.codex.outputs.final_message }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: process.env.CODEX_FINAL_MESSAGE,
+            });

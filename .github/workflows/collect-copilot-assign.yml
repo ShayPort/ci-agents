@@ -1,0 +1,39 @@
+# port-registry:
+#   collect: true
+#   sign_strength: medium
+#   dialect: issue-assigned-github-app-agent
+#   class: trigger-to-app-agent
+#   why: This job does not run an agent loop. It assigns copilot-swe-agent[bot] to an issue. Copilot then runs on GitHub Actions as a cloud agent.
+#   collect_from_this_file:
+#     - trigger: issues labeled copilot
+#     - assignee: copilot-swe-agent[bot]
+#     - secret_names: COPILOT_ASSIGN_TOKEN
+#     - port_can_dispatch: false
+#   note: Same pattern can assign Claude or Codex GitHub app agents.
+# Spec: "Agent assigned to an issue" is defined in the app, not in a file.
+
+name: Assign Copilot coding agent
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (github.event.label.name == 'copilot')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign issue to Copilot
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          script: |
+            await github.request('POST /repos/{owner}/{repo}/issues/{issue_number}/assignees', {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              assignees: ['copilot-swe-agent[bot]'],
+            });

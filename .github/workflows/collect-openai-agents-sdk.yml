@@ -1,0 +1,51 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: openai-agents-sdk
+#   why: A step runs a script that imports openai-agents (Python).
+#   collect_from_this_file:
+#     - engine_step: python scripts/openai_agent.py
+#     - triggers: workflow_dispatch, repository_dispatch
+#     - port_can_dispatch: true
+#     - dispatch_inputs: prompt
+#     - secret_names: OPENAI_API_KEY
+#   collect_with:
+#     - scripts/openai_agent.py
+#   medium_confirm:
+#     - requirements.txt  # lists openai-agents
+
+name: OpenAI Agents SDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for the OpenAI agent
+        required: true
+        type: string
+  repository_dispatch:
+    types: [port-factory-run]
+
+jobs:
+  openai-agent:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run OpenAI Agents SDK
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROMPT: ${{ github.event.inputs.prompt || github.event.client_payload.prompt }}
+        run: python scripts/openai_agent.py

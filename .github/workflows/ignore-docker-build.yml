@@ -1,0 +1,23 @@
+# port-registry:
+#   collect: false
+#   trap: container-build
+#   why: Docker build and push. The word "agent" is not present. Still not an agent if it were.
+
+name: Docker build
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: mock/ci-agents:latest

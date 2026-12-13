@@ -1,0 +1,48 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: claude-agent-sdk-python
+#   why: A step runs a Python script that imports claude-agent-sdk.
+#   collect_from_this_file:
+#     - engine_step: python scripts/claude_agent.py
+#     - working-directory: .
+#     - triggers: workflow_dispatch
+#     - port_can_dispatch: true
+#     - secret_names: ANTHROPIC_API_KEY
+#   collect_with:
+#     - scripts/claude_agent.py
+#     - .claude/skills/*/SKILL.md   # skills are relative to cwd
+#   medium_confirm:
+#     - requirements.txt  # lists claude-agent-sdk
+
+name: Claude Agent SDK Python
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for the Python Claude agent
+        required: true
+        type: string
+
+jobs:
+  claude-python:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run Claude Agent SDK (Python)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PROMPT: ${{ github.event.inputs.prompt }}
+        run: python scripts/claude_agent.py

@@ -1,0 +1,53 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: claude-code-action
+#   why: Same engine as collect-claude-code-action.yml, plus Port can start it.
+#   collect_from_this_file:
+#     - triggers: workflow_dispatch, repository_dispatch
+#     - port_can_dispatch: true
+#     - dispatch_inputs: prompt, pr_number
+#     - repository_dispatch_event_type: port-factory-run
+#     - secret_names: ANTHROPIC_API_KEY
+# Spec: Port starts a CI agent with workflow_dispatch or repository_dispatch.
+
+name: Claude Code from Port
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for the agent
+        required: true
+        type: string
+      pr_number:
+        description: Pull request number, if the task is on a PR
+        required: false
+        type: string
+  repository_dispatch:
+    types: [port-factory-run]
+
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: ${{ github.event.inputs.prompt || github.event.client_payload.prompt }}
+          claude_args: |
+            --max-turns 20
+            --allowedTools "Read,Edit,Bash,Write"

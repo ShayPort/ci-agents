@@ -1,0 +1,57 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: factory-droid-cli
+#   why: A step runs `droid exec`. This is the headless Factory CLI, not the packaged action.
+#   collect_from_this_file:
+#     - engine_step: droid exec
+#     - triggers: schedule, workflow_dispatch
+#     - port_can_dispatch: true
+#     - secret_names: FACTORY_API_KEY
+# Source shape: https://docs.factory.com/droid-exec/overview
+
+name: Droid cleanup analysis
+
+on:
+  schedule:
+    - cron: "0 1 * * 0"
+  workflow_dispatch:
+    inputs:
+      module:
+        description: Folder to scan
+        required: false
+        default: scripts
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Droid CLI
+        run: |
+          curl -fsSL https://app.factory.ai/cli | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Find dead code
+        env:
+          FACTORY_API_KEY: ${{ secrets.FACTORY_API_KEY }}
+          MODULE: ${{ github.event.inputs.module || 'scripts' }}
+        run: |
+          droid exec --cwd "$GITHUB_WORKSPACE/$MODULE" \
+            "Find unused exports, dead code, and deprecated patterns.
+             Respond with a Markdown list of cleanup recommendations." \
+            > cleanup-report.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cleanup-report
+          path: cleanup-report.md

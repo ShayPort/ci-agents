@@ -1,0 +1,46 @@
+# port-registry:
+#   collect: true (agent job only)
+#   sign_strength: strong for job `claude`, none for job `unit-tests`
+#   dialect: mixed-workflow
+#   why: One workflow file can hold an agent job and a normal CI job.
+#   collect_jobs:
+#     - claude
+#   ignore_jobs:
+#     - unit-tests
+# Rule: A workflow file is not an agent by itself. Collect the job only when a sign is present.
+
+name: Mixed tests and agent
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Optional agent task
+        required: false
+        type: string
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test --if-present
+      - run: echo "This job is normal CI. Do not collect it as an agent."
+
+  claude:
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (github.event_name == 'workflow_dispatch' && github.event.inputs.prompt != '')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: ${{ github.event.inputs.prompt }}

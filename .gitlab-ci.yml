@@ -1,0 +1,23 @@
+# port-registry:
+#   collect: false for these jobs
+#   dialect: gitlab-ci-non-agent
+#   why: Normal GitLab CI jobs. GitLab Duo agents are NOT defined here.
+#   related_agent_file: .gitlab/duo/agent-config.yml
+# Do not treat a .gitlab-ci.yml as an agent only because GitLab Duo exists in the project.
+
+stages:
+  - test
+  - build
+
+unit-tests:
+  stage: test
+  image: python:3.11
+  script:
+    - pip install -r requirements.txt
+    - pytest -q tests || echo "mock tests"
+
+build-image:
+  stage: build
+  image: docker:27-cli
+  script:
+    - echo "Build a container image. This is not an agent."

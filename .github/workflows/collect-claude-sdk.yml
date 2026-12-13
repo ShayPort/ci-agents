@@ -1,0 +1,60 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: claude-agent-sdk-script
+#   why: A step runs a repository script. That script imports @anthropic-ai/claude-agent-sdk.
+#   collect_from_this_file:
+#     - engine_step: run node scripts/claude-agent.mjs
+#     - triggers: issue_comment
+#     - port_can_dispatch: false
+#     - runner: ubuntu-latest
+#     - secret_names: ANTHROPIC_API_KEY, GITHUB_TOKEN
+#   collect_with:
+#     - scripts/claude-agent.mjs   # required. This file is the agent.
+#     - .claude/skills/*/SKILL.md
+#     - .claude/agents/*.md
+#     - .mcp.json
+#   medium_confirm:
+#     - package.json  # lists @anthropic-ai/claude-agent-sdk
+#   do_not_collect_first_version:
+#     - CLAUDE.md
+#     - .claude/settings.json
+# Note: Read the run: path. Do not guess that the script is named agent.mjs.
+
+name: Claude Agent SDK
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  agent:
+    if: |
+      vars.ENABLE_MOCK_AGENTS == 'true' &&
+      contains(github.event.comment.body, '@claude') &&
+      (github.event.comment.author_association == 'MEMBER' ||
+       github.event.comment.author_association == 'OWNER' ||
+       github.event.comment.author_association == 'COLLABORATOR')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm install
+
+      - name: Run Claude Agent SDK
+        run: node scripts/claude-agent.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENT: ${{ github.event.comment.body }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}

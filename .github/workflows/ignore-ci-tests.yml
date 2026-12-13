@@ -1,0 +1,25 @@
+# port-registry:
+#   collect: false
+#   trap: normal-ci
+#   why: Lint and test jobs. No agent action, no agent CLI, no SDK import.
+
+name: CI tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm test --if-present

@@ -1,0 +1,37 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: gitlab-duo-agent-platform
+#   why: GitLab Duo flows run in CI. This file is the agent environment config, not .gitlab-ci.yml.
+#   path_must_be: .gitlab/duo/agent-config.yml
+#   collect_from_this_file:
+#     - image
+#     - setup_script
+#     - cache
+#     - network_policy
+#     - git_strategy
+#   note: GitLab reads this file only from the default branch.
+# Source shape: https://docs.gitlab.com/user/duo_agent_platform/flows/execution/agent-config-yaml/
+
+image: python:3.11
+
+setup_script:
+  - apt-get update && apt-get install -y build-essential
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+
+cache:
+  key:
+    files:
+      - requirements.txt
+    prefix: python-deps
+  paths:
+    - .cache/pip
+
+network_policy:
+  include_recommended_allowed: true
+  allowed_domains:
+    - pypi.org
+    - files.pythonhosted.org
+  denied_domains:
+    - malicious.example

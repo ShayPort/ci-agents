@@ -1,0 +1,51 @@
+# port-registry:
+#   collect: true
+#   sign_strength: strong
+#   dialect: langchain-deep-agents
+#   why: A step runs a script that imports deepagents.
+#   collect_from_this_file:
+#     - engine_step: python scripts/deep_agent.py
+#     - triggers: pull_request, workflow_dispatch
+#     - port_can_dispatch: true
+#     - secret_names: OPENAI_API_KEY
+#   collect_with:
+#     - scripts/deep_agent.py
+#     - skills (SKILL.md next to the working folder)
+#   medium_confirm:
+#     - requirements.txt  # lists deepagents
+# Spec: Deep Agents is the closest open-source match to the Claude Agent SDK.
+
+name: LangChain Deep Agents
+
+on:
+  pull_request:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Task for Deep Agents
+        required: false
+        type: string
+
+jobs:
+  deep-agent:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run Deep Agents
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PROMPT: ${{ github.event.inputs.prompt || github.event.pull_request.title }}
+        run: python scripts/deep_agent.py
+        working-directory: .

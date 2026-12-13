@@ -1,0 +1,42 @@
+# port-registry:
+#   collect: true
+#   sign_strength: medium
+#   dialect: github-copilot-coding-agent-setup
+#   class: environment-for-issue-assigned-agent
+#   why: Job name MUST be copilot-setup-steps. This is not the agent. It is the environment for Copilot coding agent.
+#   collect_from_this_file:
+#     - identity: copilot-setup-steps job
+#     - runner: ubuntu-latest
+#     - note: Copilot itself is defined in the GitHub App, not in this file.
+#   do_not_treat_as: ci-runtime-agent-entry
+# Source shape: https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/customize-the-agent-environment
+
+name: "Copilot Setup Steps"
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci

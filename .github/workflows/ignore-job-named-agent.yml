@@ -1,0 +1,21 @@
+# port-registry:
+#   collect: false
+#   trap: name-only
+#   why: The job name is "agent". Spec says the word "agent" in a name is not enough.
+
+name: Agent unit tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run agent tests
+        run: |
+          echo "Job name is agent. This still is not an agent job."
+          npm test --if-present

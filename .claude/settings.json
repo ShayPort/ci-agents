@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Edit(**/*.js)",
+      "Edit(**/*.mjs)",
+      "Edit(**/*.py)",
+      "Edit(**/*.md)",
+      "Bash(npm test)",
+      "Bash(gh pr create:*)"
+    ],
+    "deny": [
+      "Bash(curl *)",
+      "Read(.env*)"
+    ]
+  }
+}

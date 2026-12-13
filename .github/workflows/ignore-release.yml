@@ -1,0 +1,20 @@
+# port-registry:
+#   collect: false
+#   trap: release
+#   why: Semantic-release style publish. Not an agent.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Create a GitHub release. This is not an agent."

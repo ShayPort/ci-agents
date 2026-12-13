@@ -1,0 +1,33 @@
+# port-registry:
+#   collect: false
+#   trap: weak-secret-sign
+#   why: Uses ANTHROPIC_API_KEY for one HTTP call. Spec: a secret name is a weak sign. It may be a plain model call, not an agent.
+#   do_not_collect_because:
+#     - no agent action
+#     - no agent CLI (claude -p)
+#     - no SDK import in a script that this job runs
+
+name: One-shot model call
+
+on:
+  pull_request:
+    types: [opened]
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Call Anthropic Messages API once
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          curl -s https://api.anthropic.com/v1/messages \
+            -H "x-api-key: $ANTHROPIC_API_KEY" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "content-type: application/json" \
+            -d "{\"model\":\"claude-sonnet-4-5\",\"max_tokens\":64,\"messages\":[{\"role\":\"user\",\"content\":\"Summarize this PR title in five words: $PR_TITLE\"}]}"

@@ -1,0 +1,23 @@
+# port-registry:
+#   collect: false
+#   trap: static-site
+#   why: GitHub Pages deploy. Not an agent.
+
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Publish a static site. This is not an agent."

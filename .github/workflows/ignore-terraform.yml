@@ -1,0 +1,21 @@
+# port-registry:
+#   collect: false
+#   trap: infra
+#   why: Terraform plan/apply. Not an agent.
+
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -backend=false
+      - run: terraform plan -lock=false || echo "mock plan"
