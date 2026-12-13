@@ -41,7 +41,8 @@ jobs:
         id: gemini
         uses: google-github-actions/run-gemini-cli@v0
         env:
-          GEMINI_CLI_TRUST_WORKSPACE: "true"
+          # Do not set GEMINI_CLI_TRUST_WORKSPACE=true on issue_comment or pull_request.
+          # That setting loads .gemini/ from the workspace and can run attacker config.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}

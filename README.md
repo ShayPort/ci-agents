@@ -122,7 +122,7 @@ A scanner can use those comments as expected answers.
 | `.github/workflows/collect-claude-sdk.yml` | Claude Agent SDK (JS) | `node scripts/claude-agent.mjs` | `@claude` comment | No | `scripts/claude-agent.mjs` |
 | `.github/workflows/collect-python-claude-sdk.yml` | Claude Agent SDK (Python) | `python scripts/claude_agent.py` | `workflow_dispatch` | **Yes** | `scripts/claude_agent.py` |
 | `.github/workflows/collect-claude-cli.yml` | Headless Claude CLI | `claude -p` | Label `run-claude`, `workflow_dispatch` | **Yes** | Artifact path `claude-result.json` |
-| `.github/workflows/collect-gemini-cli.yml` | Gemini CLI action | `google-github-actions/run-gemini-cli@v0` | `@gemini-cli` comment, pull request | No | — |
+| `.github/workflows/collect-gemini-cli.yml` | Gemini CLI action | `google-github-actions/run-gemini-cli@v0` | `@gemini-cli` comment, pull request | No | Do not copy `GEMINI_CLI_TRUST_WORKSPACE=true` on those triggers |
 | `.github/workflows/collect-codex-action.yml` | Codex action | `openai/codex-action@v1` | Pull request | No | `.github/codex/prompts/review.md` |
 | `.github/workflows/collect-droid-action.yml` | Factory Droid action | `Factory-AI/droid-action` | `@droid` mention | No | — |
 | `.github/workflows/collect-droid-exec.yml` | Factory Droid CLI | `droid exec` | Schedule, `workflow_dispatch` | **Yes** | — |
