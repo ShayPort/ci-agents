@@ -12,6 +12,7 @@ on:
 jobs:
   stale:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     steps:
       - uses: actions/stale@v9
         with:

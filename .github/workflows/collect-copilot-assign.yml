@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   assign:
-    if: github.event.label.name == 'copilot'
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (github.event.label.name == 'copilot')
     runs-on: ubuntu-latest
     steps:
       - name: Assign issue to Copilot

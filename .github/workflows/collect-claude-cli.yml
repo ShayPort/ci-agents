@@ -26,8 +26,10 @@ on:
 jobs:
   claude-cli:
     if: |
+      vars.ENABLE_MOCK_AGENTS == 'true' && (
       github.event_name == 'workflow_dispatch' ||
       github.event.label.name == 'run-claude'
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: write

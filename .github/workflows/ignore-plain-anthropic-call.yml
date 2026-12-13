@@ -16,6 +16,7 @@ on:
 jobs:
   summarize:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       pull-requests: write
     steps:

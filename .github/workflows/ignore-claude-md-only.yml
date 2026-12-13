@@ -13,6 +13,7 @@ on:
 jobs:
   show-rules:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - name: Show CLAUDE.md

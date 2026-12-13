@@ -25,6 +25,7 @@ on:
 jobs:
   copilot-setup-steps:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: read
     steps:

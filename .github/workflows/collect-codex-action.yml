@@ -21,6 +21,7 @@ on:
 jobs:
   codex:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: read
     outputs:
@@ -43,7 +44,7 @@ jobs:
   post_feedback:
     runs-on: ubuntu-latest
     needs: codex
-    if: needs.codex.outputs.final_message != ''
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (needs.codex.outputs.final_message != '')
     permissions:
       issues: write
       pull-requests: write

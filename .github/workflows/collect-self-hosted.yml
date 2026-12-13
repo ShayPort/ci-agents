@@ -22,6 +22,7 @@ on:
 jobs:
   claude:
     runs-on: [self-hosted, linux, x64, factory]
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: write
       pull-requests: write

@@ -17,6 +17,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - run: echo "Publish a static site. This is not an agent."

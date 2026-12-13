@@ -11,6 +11,7 @@ on:
 jobs:
   label:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: read
       pull-requests: write

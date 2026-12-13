@@ -25,8 +25,10 @@ on:
 jobs:
   gemini:
     if: |
+      vars.ENABLE_MOCK_AGENTS == 'true' && (
       github.event_name == 'pull_request' ||
       contains(github.event.comment.body, '@gemini-cli')
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: read

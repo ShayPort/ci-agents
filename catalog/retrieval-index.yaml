@@ -51,3 +51,7 @@ port_can_start_when:
   - on.workflow_dispatch is present (collect input names)
   - on.repository_dispatch is present (collect event types)
   - comment: Port cannot start an @mention-only agent in a direct way
+
+mock_repo_guard:
+  - Jobs include `if: vars.ENABLE_MOCK_AGENTS == 'true'` so this catalog does not run agents on PRs.
+  - Leave ENABLE_MOCK_AGENTS unset. The `on:` blocks stay real for retrieval.

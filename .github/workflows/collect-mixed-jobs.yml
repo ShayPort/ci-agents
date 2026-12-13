@@ -23,6 +23,7 @@ on:
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: read
     steps:
@@ -31,7 +32,7 @@ jobs:
       - run: echo "This job is normal CI. Do not collect it as an agent."
 
   claude:
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.prompt != ''
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (github.event_name == 'workflow_dispatch' && github.event.inputs.prompt != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write

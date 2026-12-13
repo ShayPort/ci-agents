@@ -14,6 +14,7 @@ on:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       security-events: write
       contents: read

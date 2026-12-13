@@ -26,6 +26,8 @@ Important facts from the spec:
 
 This repository does **not** run real agents. The YAML files are examples of shape. The scripts are examples of shape. They do not call live models.
 
+Jobs in `.github/workflows/` keep real `on:` triggers so a scanner can read them. The jobs do **not** run unless the GitHub Actions variable `ENABLE_MOCK_AGENTS` is `true`. Leave this variable unset in this mock repository.
+
 ---
 
 ## 2. Words we use
@@ -264,16 +266,17 @@ Do this in order.
 
 1. List files in `.github/workflows/`.
 2. Parse each YAML file.
-3. For each **job**, look for a strong sign or a medium sign.
-4. If there is no sign, **ignore** the job. This includes files whose names start with `ignore-`.
-5. If there is a sign, collect the workflow path, the job name, the triggers, the runner, the permissions, and the secret **names**.
-6. If a step has `run:` with a script path, open that script. Collect it as agent code.
-7. If the script imports an SDK, that is a strong sign even if you did not know the action name.
-8. From the working folder, collect `.claude/skills/*/SKILL.md` and `.claude/agents/*.md`.
-9. Collect `.mcp.json` if it exists. Do not collect secret values.
-10. Also look for `.github/workflows/*.md` plus `*.lock.yml` (GitHub Agentic Workflows).
-11. Also look for `.gitlab/duo/agent-config.yml`.
-12. Do **not** collect a job only because `CLAUDE.md` exists, or because the job name has the word `agent`, or because a secret name looks like a model key.
+3. Ignore the mock guard `vars.ENABLE_MOCK_AGENTS == 'true'`. It only stops jobs in this catalog. It is not a sign.
+4. For each **job**, look for a strong sign or a medium sign.
+5. If there is no sign, **ignore** the job. This includes files whose names start with `ignore-`.
+6. If there is a sign, collect the workflow path, the job name, the triggers, the runner, the permissions, and the secret **names**.
+7. If a step has `run:` with a script path, open that script. Collect it as agent code.
+8. If the script imports an SDK, that is a strong sign even if you did not know the action name.
+9. From the working folder, collect `.claude/skills/*/SKILL.md` and `.claude/agents/*.md`.
+10. Collect `.mcp.json` if it exists. Do not collect secret values.
+11. Also look for `.github/workflows/*.md` plus `*.lock.yml` (GitHub Agentic Workflows).
+12. Also look for `.gitlab/duo/agent-config.yml`.
+13. Do **not** collect a job only because `CLAUDE.md` exists, or because the job name has the word `agent`, or because a secret name looks like a model key.
 
 A compact copy of these rules is in `catalog/retrieval-index.yaml`.
 

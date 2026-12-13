@@ -12,6 +12,7 @@ on:
 jobs:
   agent:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - name: Run agent tests

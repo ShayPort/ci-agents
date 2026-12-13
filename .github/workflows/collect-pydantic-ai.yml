@@ -26,6 +26,7 @@ on:
 jobs:
   pydantic-ai:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: write
       pull-requests: write

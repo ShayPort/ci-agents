@@ -36,6 +36,7 @@ permissions: {}
 jobs:
   activation:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: read
       actions: read
@@ -50,6 +51,7 @@ jobs:
   agent:
     needs: activation
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       contents: read
       issues: write

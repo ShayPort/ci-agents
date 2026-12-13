@@ -29,6 +29,7 @@ permissions:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

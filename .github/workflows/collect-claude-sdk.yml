@@ -30,6 +30,7 @@ on:
 jobs:
   agent:
     if: |
+      vars.ENABLE_MOCK_AGENTS == 'true' &&
       contains(github.event.comment.body, '@claude') &&
       (github.event.comment.author_association == 'MEMBER' ||
        github.event.comment.author_association == 'OWNER' ||

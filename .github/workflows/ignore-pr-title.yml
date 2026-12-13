@@ -12,6 +12,7 @@ on:
 jobs:
   conventional:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     steps:
       - uses: amannn/action-semantic-pull-request@v5
         env:

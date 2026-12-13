@@ -31,8 +31,10 @@ permissions:
 jobs:
   cursor:
     if: |
+      vars.ENABLE_MOCK_AGENTS == 'true' && (
       github.event_name == 'workflow_dispatch' ||
       github.event.label.name == 'run-cursor'
+      )
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

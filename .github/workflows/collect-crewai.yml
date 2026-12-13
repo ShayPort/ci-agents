@@ -22,6 +22,7 @@ on:
 jobs:
   crew:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_MOCK_AGENTS == 'true' }}
     permissions:
       issues: write
       contents: read

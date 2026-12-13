@@ -22,7 +22,7 @@ on:
 
 jobs:
   vercel-agent:
-    if: contains(github.event.comment.body, '@ai-sdk')
+    if: vars.ENABLE_MOCK_AGENTS == 'true' && (contains(github.event.comment.body, '@ai-sdk'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
