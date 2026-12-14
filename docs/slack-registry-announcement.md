@@ -25,11 +25,8 @@ We need one mock repo that shows what a *CI runtime agent* looks like on GitHub:
 *§3 — Is this job an agent?*
 Open the workflow → look at each *job*. Collect only if you see a *strong* sign (agent Action, `claude -p`, SDK in `run:`) or *medium* sign (Copilot setup / assign). No sign → ignore.
 
-*§5 — File map*
-Every example file: path → *relates to* → *collect?* → *why*. Use this for Ocean file-kind + Port links.
-
-*§6 — Worked example*
-One chain: workflow → script → skills/MCP. Start here if you are new.
+*§4 — File map*
+Every example file: path → *relates to* → *collect?* → *why*. Use this for Ocean file-kind + Port links. The *Relates to* column is the worked example (workflow → script → skills/MCP).
 
 Extra: `# port-registry:` = golden answers. `AGENTS.md` alone ≠ CI agent (`ignore-claude-md-only.yml`).
 
