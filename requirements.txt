@@ -1,7 +1,2 @@
-# Medium-sign confirm only. Strong signs already exist in the collect workflows.
-# Confirmed names from the spec: claude-agent-sdk, deepagents.
-claude-agent-sdk
-openai-agents
-deepagents
-crewai
-pydantic-ai
+# Optional medium-sign confirm for Python Claude Agent SDK workflows (not used in this trimmed catalog).
+# claude-agent-sdk

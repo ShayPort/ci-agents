@@ -1,13 +1,12 @@
 {
   "name": "ci-agents",
   "private": true,
-  "description": "Mock package.json so a registry can confirm SDK names. First-version collection does not require this file when a strong sign already exists.",
+  "description": "Mock package.json for medium-sign confirmation of @anthropic-ai/claude-agent-sdk when collect-claude-sdk.yml runs.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/retrieval-comments.test.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.1.0",
-    "ai": "^6.0.0"
+    "@anthropic-ai/claude-agent-sdk": "^0.1.0"
   }
 }

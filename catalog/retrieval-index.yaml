@@ -1,57 +1,51 @@
 # Machine-readable map of this mock repository.
+# Instruction file paths: catalog/instruction-file-kinds.yaml
 # Humans: read README.md first.
-# Scanners: walk .github/workflows/*.yml and apply the sign rules in README.md.
 
-version: 1
+version: 2
 source_spec: https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37
+slack_scope: "#proj-ai-registry-taskforce — AGENTS.md, Claude, Agent SDK, Copilot, VS Code, Cursor, Codex, Gemini, GitHub Agentic Workflows"
 
 sign_rules:
   strong:
     - uses matches anthropics/claude-code-action
     - uses matches google-github-actions/run-gemini-cli
     - uses matches openai/codex-action
-    - uses matches Factory-AI/droid-action
-    - uses matches google-labs-code/jules-invoke
     - uses matches github/gh-aw-actions
     - run contains "claude -p"
-    - run contains "droid exec"
     - run contains "agent -p" and env contains CURSOR_API_KEY
-    - run script imports an agent SDK
-    - file is .gitlab/duo/agent-config.yml
+    - run script imports @anthropic-ai/claude-agent-sdk
     - file is .github/workflows/*.lock.yml with gh-aw-metadata
   medium:
-    - dependency file lists an agent SDK AND the job runs a repository script
+    - dependency file lists @anthropic-ai/claude-agent-sdk AND job runs scripts/claude-agent.mjs
     - job name is copilot-setup-steps
-    - job assigns copilot-swe-agent[bot] or another GitHub app coding agent
+    - job assigns copilot-swe-agent[bot]
   weak_do_not_collect_alone:
-    - secret name ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, FACTORY_API_KEY
-    - file CLAUDE.md, GEMINI.md, AGENTS.md, .claude/settings.json
+    - instruction files listed in catalog/instruction-file-kinds.yaml
+    - secret name ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, CURSOR_API_KEY
     - the word agent in a workflow or job name
 
-collect_first_version:
-  - workflow file (path, hash, last commit)
-  - agent code named in run:
-  - skills relative to working folder
-  - MCP servers from agent code or .mcp.json (names, url or command, auth type; never secret values)
-  - sub-agents from .claude/agents/*.md or agent code
-  - owner from GitHub team (not a file)
+ci_runtime_collect:
+  workflows:
+    - .github/workflows/collect-claude-code-action.yml
+    - .github/workflows/collect-claude-dispatch.yml
+    - .github/workflows/collect-claude-sdk.yml
+    - .github/workflows/collect-claude-cli.yml
+    - .github/workflows/collect-gemini-cli.yml
+    - .github/workflows/collect-codex-action.yml
+    - .github/workflows/collect-cursor-cli.yml
+    - .github/workflows/collect-copilot-assign.yml
+    - .github/workflows/copilot-setup-steps.yml
+    - .github/workflows/collect-github-aw.lock.yml
 
-do_not_collect_first_version:
-  - package.json
-  - requirements.txt
-  - CLAUDE.md
-  - GEMINI.md
-  - AGENTS.md
-  - .claude/settings.json
-  - CODEOWNERS
-  - slash commands
-  - secret values
+instruction_file_kinds:
+  catalog: catalog/instruction-file-kinds.yaml
+  ingest_via: github ocean file kind (not workflow sign alone)
 
 port_can_start_when:
-  - on.workflow_dispatch is present (collect input names)
-  - on.repository_dispatch is present (collect event types)
-  - comment: Port cannot start an @mention-only agent in a direct way
+  - on.workflow_dispatch is present
+  - on.repository_dispatch is present
 
 mock_repo_guard:
-  - Jobs include `if: vars.ENABLE_MOCK_AGENTS == 'true'` so this catalog does not run agents on PRs.
-  - Leave ENABLE_MOCK_AGENTS unset. The `on:` blocks stay real for retrieval.
+  - Jobs use `if: vars.ENABLE_MOCK_AGENTS == 'true'`
+  - Leave ENABLE_MOCK_AGENTS unset unless you run a live test

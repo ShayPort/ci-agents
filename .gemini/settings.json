@@ -1,0 +1,8 @@
+{
+  "ui": {
+    "theme": "dark"
+  },
+  "security": {
+    "trustedFolders": []
+  }
+}

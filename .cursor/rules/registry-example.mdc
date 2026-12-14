@@ -1,0 +1,8 @@
+---
+description: Example Cursor rule for the CI agents mock catalog
+globs:
+  - ".github/workflows/**"
+alwaysApply: false
+---
+
+When editing collect workflows, keep `# port-registry:` comments in sync with README.md and `catalog/instruction-file-kinds.yaml`.

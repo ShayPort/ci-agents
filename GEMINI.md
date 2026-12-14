@@ -1,5 +1,5 @@
-# Project rules for Gemini CLI
+# Gemini CLI context (mock)
 
-Follow the same coding rules as CLAUDE.md.
+Gemini CLI reads `GEMINI.md` and `.gemini/settings.json` for project context.
 
-The AI registry must **not** collect this file in the first version. It has the same role as CLAUDE.md.
+**Registry:** Track B — pair with `collect-gemini-cli.yml` for Track A when present.
