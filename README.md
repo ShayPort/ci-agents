@@ -8,7 +8,7 @@ The catalog follows **#proj-ai-registry-taskforce** feedback. It shows **AGENTS.
 
 The source spec is: [Spec: CI runtime agents for the Software Factory](https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37).
 
-Scanner globs for instruction files live in `catalog/instruction-file-kinds.yaml`. CI job rules and the full file map are in this README (sections 3 and 5–6).
+Scanner globs for instruction files live in `catalog/instruction-file-kinds.yaml`. CI job rules and the file map are in this README (sections 3 and 4).
 
 This text uses simple English (about CEFR B1). Sentences are short. One sentence has one idea.
 
@@ -78,26 +78,22 @@ If a job has **no** strong or medium sign, ignore it (including all `ignore-*.ym
 
 ---
 
-## 4. What to collect (metadata)
+## 4. File map — what exists, how files relate, collect or not
 
 For every collected path: **path**, **content hash**, **last commit**. Never store secret **values**; secret **names** in workflows are OK.
-
----
-
-## 5. File map — what exists, how files relate, collect or not
 
 Each row is a real file in this mock. **Relates to** names the parent workflow or sibling file. **Collect** is the registry decision and **why** is one line.
 
 Collect workflows also have `# port-registry:` comments scanners can use as golden answers.
 
-### 5.1 Shared memory
+### 4.1 Shared memory
 
 | File | Relates to | Collect? | Why |
 | --- | --- | --- | --- |
 | `AGENTS.md` | Codex, Cursor, Copilot (local) | **Yes** (file kind) | Shared [agents.md](https://agents.md/) memory; not a CI job |
 | `AGENTS.override.md` | Codex | **Yes** (file kind) | Codex-specific override |
 
-### 5.2 Claude
+### 4.2 Claude
 
 | File | Relates to | Collect? | Why |
 | --- | --- | --- | --- |
@@ -113,7 +109,7 @@ Collect workflows also have `# port-registry:` comments scanners can use as gold
 | `.claude/agents/reviewer.md` | Claude in CI checkout | **Yes** (sub-agent) | Same |
 | `.mcp.json` | Claude SDK / Claude Code | **Yes** (MCP) | Server names and commands; no secret values |
 
-### 5.3 Copilot and VS Code
+### 4.3 Copilot and VS Code
 
 | File | Relates to | Collect? | Why |
 | --- | --- | --- | --- |
@@ -125,7 +121,7 @@ Collect workflows also have `# port-registry:` comments scanners can use as gold
 | `copilot-setup-steps.yml` | Copilot coding agent | **Yes** (medium) | Environment job name is fixed |
 | `collect-copilot-assign.yml` | `copilot-swe-agent[bot]` | **Yes** (medium) | Assign trigger only |
 
-### 5.4 Cursor, Codex, Gemini
+### 4.4 Cursor, Codex, Gemini
 
 | File | Relates to | Collect? | Why |
 | --- | --- | --- | --- |
@@ -139,7 +135,7 @@ Collect workflows also have `# port-registry:` comments scanners can use as gold
 | `.gemini/settings.json` | Gemini CLI | **Yes** (file kind) | CLI settings |
 | `collect-gemini-cli.yml` | comments / PR | **Yes** (CI agent) | `run-gemini-cli` action |
 
-### 5.5 SDK scripts (CI)
+### 4.5 SDK scripts (CI)
 
 | File | Relates to | Collect? | Why |
 | --- | --- | --- | --- |
@@ -150,14 +146,14 @@ Collect workflows also have `# port-registry:` comments scanners can use as gold
 | `scripts/pydantic_agent.py` | `collect-pydantic-ai.yml` | **Yes** (agent code) | `pydantic_ai.Agent` |
 | `requirements.txt` | `collect-pydantic-ai.yml` | **No** alone | Medium confirm for `pydantic-ai` |
 
-### 5.6 GitHub Agentic Workflows
+### 4.6 GitHub Agentic Workflows
 
 | File | Relates to | Collect? | Why |
 | --- | --- | --- | --- |
 | `collect-github-aw.md` | `collect-github-aw.lock.yml` | **Yes** | Source prompt and metadata |
 | `collect-github-aw.lock.yml` | `.md` source | **Yes** (CI agent) | Compiled workflow GitHub runs |
 
-### 5.7 Do not collect as CI agents (`ignore-*.yml`)
+### 4.7 Do not collect as CI agents (`ignore-*.yml`)
 
 The registry must **not** collect these jobs as agents.
 
@@ -183,31 +179,7 @@ The registry must **not** collect these jobs as agents.
 
 ---
 
-## 6. Example — how files chain together (Claude Agent SDK)
-
-Use this when you explain relations to the team.
-
-1. **Scanner opens** `.github/workflows/collect-claude-sdk.yml` and finds a **strong sign**: `run: node scripts/claude-agent.mjs`.
-2. **It collects the workflow** (triggers, permissions, secret names) as one **CI runtime agent** entity.
-3. **It opens** `scripts/claude-agent.mjs` because the workflow names that path. That file is **agent code** (model, tools, limits in code).
-4. **In the same repo checkout**, Claude loads **instruction files**: `CLAUDE.md`, `.claude/skills/open-pr/SKILL.md`, `.claude/agents/reviewer.md`, `.mcp.json`. Collect these as **linked assets** (file kind / skill / MCP), not as proof that CI runs.
-5. **It does not** register `ignore-claude-md-only.yml` as an agent: that job only prints `CLAUDE.md` and has no SDK, Action, or CLI step.
-
-Same pattern for Pydantic: `collect-pydantic-ai.yml` → `scripts/pydantic_agent.py`. For Vercel: `collect-vercel-ai-sdk.yml` → `scripts/vercel-agent.mjs`.
-
----
-
-## 7. Live run findings (Claude Code from Port)
-
-A real `workflow_dispatch` on `collect-claude-dispatch.yml` with prompt `testing 123` **succeeds** but the reply is easy to miss:
-
-1. **`anthropics/claude-code-action` hides the model transcript by default** (`show_full_output: false`). The log shows metadata JSON (cost, turns), not the answer text.
-2. **Transcripts on the runner are ephemeral** unless you upload an artifact (`collect-claude-cli.yml` pattern) or post to an issue/PR comment.
-3. **Fix in this repo:** `collect-claude-dispatch.yml` sets `show_full_output: true` so the Actions log shows the reply. For Factory stats (tokens, cost, duration), add a step that reports to Port — the thread suggested this.
-
----
-
-## 8. What can start an agent (triggers)
+## 5. What can start an agent (triggers)
 
 A Git event starts the workflow. The `on:` block shows the event.
 
@@ -228,7 +200,7 @@ If the agent starts **only** on an `@claude` comment, Port cannot start it in a 
 
 ---
 
-## 9. Runtimes (where the job runs)
+## 6. Runtimes (where the job runs)
 
 | Runtime | How you see it | Notes |
 | --- | --- | --- |
@@ -240,7 +212,7 @@ GitHub-hosted runners delete the disk at the end of the job. An agent transcript
 
 ---
 
-## 10. Package names (medium confirm)
+## 7. Package names (medium confirm)
 
 | Package | Language | Linked workflow |
 | --- | --- | --- |
@@ -250,7 +222,7 @@ GitHub-hosted runners delete the disk at the end of the job. An agent transcript
 
 ---
 
-## 11. How a scanner should walk this repository
+## 8. How a scanner should walk this repository
 
 Do this in order.
 
@@ -270,7 +242,7 @@ Do this in order.
 
 ---
 
-## 12. How Port starts an agent (later work)
+## 9. How Port starts an agent (later work)
 
 This repository only shows files. It does not start agents.
 
@@ -286,7 +258,7 @@ The job must report back by itself today (`report_work_item`). That glue is not 
 
 ---
 
-## 13. What this repository does not cover
+## 10. What this repository does not cover
 
 1. Port `report_work_item` glue after a CI run (recommended in Slack thread).
 2. Other SDKs (LangChain, CrewAI, Jules, Droid, …) — not exemplified here.
@@ -294,7 +266,7 @@ The job must report back by itself today (`report_work_item`). That glue is not 
 
 ---
 
-## 14. How to check the mock labels
+## 11. How to check the mock labels
 
 From the repository root:
 
@@ -310,7 +282,13 @@ The test checks that:
 
 ---
 
-## 15. Sources
+## 12. Slack announcement draft
+
+Copy-ready text for **#proj-ai-registry-taskforce**: [docs/slack-registry-announcement.md](docs/slack-registry-announcement.md).
+
+---
+
+## 13. Sources
 
 - [Spec: CI runtime agents for the Software Factory](https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37)
 - [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)

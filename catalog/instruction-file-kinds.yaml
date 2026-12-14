@@ -1,5 +1,5 @@
 # Globs for GitHub Ocean file-kind ingestion (#proj-ai-registry-taskforce).
-# CI job rules and per-file collect decisions: README.md sections 3 and 5–6.
+# CI job rules and per-file collect decisions: README.md sections 3 and 4.
 
 version: 2
 scope: instruction_and_context_files
