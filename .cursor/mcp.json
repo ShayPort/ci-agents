@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "port": {
+      "url": "https://api.getport.io/v1/mcp"
+    }
+  }
+}

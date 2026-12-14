@@ -1,0 +1,4 @@
+# Codex project configuration (mock). Collect path; never store secret values from customer repos.
+
+[mcp]
+# Example: declare server names only in the registry; credentials live in the runtime.

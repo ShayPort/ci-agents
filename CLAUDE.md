@@ -1,10 +1,5 @@
-# Project rules for Claude
+# Claude Code memory (mock)
 
-This file tells Claude how to work in this repository.
+Claude Code loads this file plus `.claude/rules/`, skills, sub-agents, and `.mcp.json` when it runs in this repo.
 
-- Do not invent APIs.
-- Run tests before you open a pull request.
-- Keep YAML comments that start with `port-registry`.
-- Do not store secret values in files.
-
-The AI registry must **not** collect this file in the first version. It is a weak sign. Many repositories have `CLAUDE.md` for local use.
+**Registry:** Collect as instruction file kind — see README section 5.2 and `catalog/instruction-file-kinds.yaml`.

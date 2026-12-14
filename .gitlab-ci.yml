@@ -2,8 +2,7 @@
 #   collect: false for these jobs
 #   dialect: gitlab-ci-non-agent
 #   why: Normal GitLab CI jobs. GitLab Duo agents are NOT defined here.
-#   related_agent_file: .gitlab/duo/agent-config.yml
-# Do not treat a .gitlab-ci.yml as an agent only because GitLab Duo exists in the project.
+# Do not treat .gitlab-ci.yml as a CI runtime agent. Duo and other GitLab flows are out of scope for this mock.
 
 stages:
   - test

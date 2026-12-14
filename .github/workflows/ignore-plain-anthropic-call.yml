@@ -1,7 +1,7 @@
 # port-registry:
 #   collect: false
-#   trap: weak-secret-sign
-#   why: Uses ANTHROPIC_API_KEY for one HTTP call. Spec: a secret name is a weak sign. It may be a plain model call, not an agent.
+#   trap: one-shot-model-call
+#   why: Uses ANTHROPIC_API_KEY for one HTTP call. No agent loop.
 #   do_not_collect_because:
 #     - no agent action
 #     - no agent CLI (claude -p)

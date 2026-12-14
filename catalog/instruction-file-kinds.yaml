@@ -1,0 +1,112 @@
+# Globs for GitHub Ocean file-kind ingestion (#proj-ai-registry-taskforce).
+# CI job rules and per-file collect decisions: README.md sections 3 and 5–6.
+
+version: 2
+scope: instruction_and_context_files
+
+ecosystems:
+  agents_md:
+    description: Shared AGENTS.md standard (Codex, Cursor, Copilot, others)
+    collect_globs:
+      - AGENTS.md
+      - AGENTS.override.md
+    example_in_repo:
+      - AGENTS.md
+      - AGENTS.override.md
+
+  claude_code:
+    description: Claude Code memory, settings, skills, sub-agents, MCP
+    collect_globs:
+      - CLAUDE.md
+      - CLAUDE.local.md
+      - .claude/settings.json
+      - .claude/rules/**
+      - .claude/agents/**
+      - .claude/skills/**/SKILL.md
+      - .claude/commands/**
+      - .mcp.json
+
+  claude_code_ci:
+    description: Claude Code in GitHub Actions
+    strong_sign: anthropics/claude-code-action
+    example_workflows:
+      - .github/workflows/collect-claude-code-action.yml
+      - .github/workflows/collect-claude-dispatch.yml
+
+  claude_agent_sdk:
+    description: Anthropic Claude Agent SDK in CI
+    strong_sign: script imports @anthropic-ai/claude-agent-sdk
+    example_workflows:
+      - .github/workflows/collect-claude-sdk.yml
+    example_agent_code:
+      - scripts/claude-agent.mjs
+
+  vercel_ai_sdk:
+    description: Vercel AI SDK ToolLoopAgent in CI
+    strong_sign: script imports from package ai
+    example_workflows:
+      - .github/workflows/collect-vercel-ai-sdk.yml
+    example_agent_code:
+      - scripts/vercel-agent.mjs
+
+  pydantic_ai:
+    description: Pydantic AI agent in CI
+    strong_sign: script imports pydantic_ai.Agent
+    example_workflows:
+      - .github/workflows/collect-pydantic-ai.yml
+    example_agent_code:
+      - scripts/pydantic_agent.py
+
+  github_copilot:
+    description: Copilot instructions, custom agents, skills, setup
+    collect_globs:
+      - .github/copilot-instructions.md
+      - .github/instructions/**
+      - .github/agents/*.agent.md
+      - .github/skills/**/SKILL.md
+      - .agents/skills/**/SKILL.md
+      - .github/workflows/copilot-setup-steps.yml
+    example_workflows:
+      - .github/workflows/collect-copilot-assign.yml
+      - .github/workflows/copilot-setup-steps.yml
+
+  vscode_copilot:
+    description: VS Code prompt files
+    collect_globs:
+      - .github/prompts/*.prompt.md
+
+  cursor:
+    description: Cursor rules and MCP
+    collect_globs:
+      - .cursor/rules/**
+      - .cursor/mcp.json
+    example_workflows:
+      - .github/workflows/collect-cursor-cli.yml
+
+  openai_codex:
+    description: Codex config, prompts, action
+    collect_globs:
+      - .codex/**
+      - .github/codex/**
+    strong_sign: openai/codex-action
+    example_workflows:
+      - .github/workflows/collect-codex-action.yml
+
+  gemini_cli:
+    description: Gemini CLI context and config
+    collect_globs:
+      - GEMINI.md
+      - .gemini/settings.json
+    strong_sign: google-github-actions/run-gemini-cli
+    example_workflows:
+      - .github/workflows/collect-gemini-cli.yml
+
+  github_agentic_workflows:
+    description: Markdown agent source plus compiled lock workflow
+    collect_globs:
+      - .github/workflows/*.md
+      - .github/workflows/*.lock.yml
+    strong_sign: gh-aw-metadata or github/gh-aw-actions
+    example_files:
+      - .github/workflows/collect-github-aw.md
+      - .github/workflows/collect-github-aw.lock.yml
