@@ -2,4 +2,4 @@
 
 Gemini CLI reads `GEMINI.md` and `.gemini/settings.json` for project context.
 
-**Registry:** Track B — pair with `collect-gemini-cli.yml` for Track A when present.
+**Registry:** Collect as file kind; link to `collect-gemini-cli.yml` when that workflow exists (README section 5.4).

@@ -4,11 +4,11 @@ This repository is a **mock**. It holds example files. The files show what a CI 
 
 Use this repository to learn **what to pull** and **when**.
 
-The catalog follows **#proj-ai-registry-taskforce** feedback: focus on **AGENTS.md**, **Claude**, **Claude Agent SDK**, **GitHub Copilot**, **VS Code prompts**, **Cursor**, **Codex**, **Gemini**, and **GitHub Agentic Workflows**. Other SDKs and engines were removed so examples do not duplicate.
+The catalog follows **#proj-ai-registry-taskforce** feedback. It shows **AGENTS.md**, **Claude**, **Claude Agent SDK**, **Copilot**, **VS Code prompts**, **Cursor**, **Codex**, **Gemini**, **GitHub Agentic Workflows**, plus **Vercel AI SDK** and **Pydantic AI** CI examples.
 
 The source spec is: [Spec: CI runtime agents for the Software Factory](https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37).
 
-Machine maps: `catalog/retrieval-index.yaml` (CI signs) and `catalog/instruction-file-kinds.yaml` (instruction files for GitHub file-kind ingestion).
+Scanner globs for instruction files live in `catalog/instruction-file-kinds.yaml`. CI job rules and the full file map are in this README (sections 3 and 5–6).
 
 This text uses simple English (about CEFR B1). Sentences are short. One sentence has one idea.
 
@@ -51,135 +51,113 @@ Jobs in `.github/workflows/` keep real `on:` triggers so a scanner can read them
 
 ---
 
-## 3. Two tracks (do not mix them)
+## 3. When is a workflow job a CI runtime agent?
 
-### Track A — CI runtime agent
+A workflow file is **not** an agent by itself. Collect the job only when you see a **strong** or **medium** sign below.
 
-A **CI runtime agent** is a job that runs an agent loop on a runner.
+**Instruction files** (`AGENTS.md`, `CLAUDE.md`, Copilot markdown, and so on) are collected separately through GitHub file-kind ingestion (`catalog/instruction-file-kinds.yaml`). They explain how tools behave in the repo. They do **not** register a CI agent unless a workflow job also has a sign. See `ignore-claude-md-only.yml`.
 
-- The **workflow YAML** says **how** it starts (triggers, dispatch inputs, runner, permissions).
-- The **engine step** says **which** agent runs (Action, CLI, or `scripts/…` with Agent SDK).
-
-Collect this track when you see a **strong** or **medium** sign (section 3.2).
-
-### Track B — Instruction and context files
-
-Tools also read **instruction files** in the repo (`AGENTS.md`, `CLAUDE.md`, Copilot paths, and so on).
-
-- Ingest these with the **GitHub file kind** (Ocean), using globs in `catalog/instruction-file-kinds.yaml`.
-- These files are a **weak sign** for Track A. They do **not** prove a CI job runs an agent. See `ignore-claude-md-only.yml`.
-
-When both tracks exist in one repo, **link** them in the registry. The runtime can read skills and rules from the same checkout.
-
----
-
-## 3.1 Strong signs — collect Track A (CI job)
+### 3.1 Strong signs
 
 | Sign | Example in this repository |
 | --- | --- |
 | Agent GitHub Action | `anthropics/claude-code-action`, `google-github-actions/run-gemini-cli`, `openai/codex-action` |
 | Agent CLI in a step | `claude -p`, Cursor `agent -p` |
-| Repository script imports Claude Agent SDK | `scripts/claude-agent.mjs` → `@anthropic-ai/claude-agent-sdk` |
+| Script imports an agent SDK | `scripts/claude-agent.mjs`, `scripts/vercel-agent.mjs`, `scripts/pydantic_agent.py` |
 | GitHub Agentic Workflows (compiled) | `# gh-aw-metadata`, `github/gh-aw-actions/setup` |
 
-## 3.2 Medium signs — collect Track A, mark the class
+### 3.2 Medium signs — collect, mark the class
 
 | Sign | Example | Class |
 | --- | --- | --- |
-| `package.json` lists SDK **and** job runs `scripts/claude-agent.mjs` | `collect-claude-sdk.yml` | CI runtime agent |
-| Job name `copilot-setup-steps` | `copilot-setup-steps.yml` | Copilot **environment**, not the agent definition |
+| Dependency file lists SDK **and** job runs the linked script | `package.json` + `collect-vercel-ai-sdk.yml` | CI runtime agent |
+| Job name `copilot-setup-steps` | `copilot-setup-steps.yml` | Copilot **environment**, not the agent |
 | Job assigns `copilot-swe-agent[bot]` | `collect-copilot-assign.yml` | **Trigger** to GitHub App agent |
 
-## 3.3 Weak signs — never collect a CI job from this alone
-
-| Sign | Why |
-| --- | --- |
-| `ANTHROPIC_API_KEY` secret only | One API call, not a loop (`ignore-plain-anthropic-call.yml`) |
-| Instruction files (`AGENTS.md`, `GEMINI.md`, `.cursor/rules/`, …) | Local or app config — use Track B |
-| Job name contains `agent` | `ignore-job-named-agent.yml` runs tests only |
+If a job has **no** strong or medium sign, ignore it (including all `ignore-*.yml` examples).
 
 ---
 
-## 4. What to collect
+## 4. What to collect (metadata)
 
-For every path: **path**, **content hash**, **last commit**. Never store secret **values**; secret **names** in workflows are OK.
-
-| Track | What | Collect? |
-| --- | --- | --- |
-| A | Workflow `.github/workflows/*.yml` with a sign | Yes |
-| A | Agent code path from `run:` (e.g. `scripts/claude-agent.mjs`) | Yes when present |
-| A | Claude skills/sub-agents loaded in CI | `.claude/skills/*/SKILL.md`, `.claude/agents/*.md`, `.mcp.json` when Claude runs |
-| B | Instruction kinds per ecosystem | Yes — see section 5 and `catalog/instruction-file-kinds.yaml` |
-| — | `package.json` | Medium confirm only |
-| — | Owner team | From GitHub, not a file |
-
-Read the `run:` step for agent code. Do **not** guess paths like `agent.mjs` unless the workflow names them.
+For every collected path: **path**, **content hash**, **last commit**. Never store secret **values**; secret **names** in workflows are OK.
 
 ---
 
-## 5. Ecosystem map (one place per tool, no duplicate workflows)
+## 5. File map — what exists, how files relate, collect or not
 
-Each collect workflow has a `# port-registry:` comment block. Scanners can treat those comments as golden answers.
+Each row is a real file in this mock. **Relates to** names the parent workflow or sibling file. **Collect** is the registry decision and **why** is one line.
 
-### 5.1 AGENTS.md (shared)
+Collect workflows also have `# port-registry:` comments scanners can use as golden answers.
 
-| Path | Role |
-| --- | --- |
-| `AGENTS.md` | Shared repo memory ([agents.md standard](https://agents.md/)) |
-| `AGENTS.override.md` | Codex override at repo root |
+### 5.1 Shared memory
 
-No workflow is required for Track B. Copilot/Codex/Cursor read these paths in the IDE.
+| File | Relates to | Collect? | Why |
+| --- | --- | --- | --- |
+| `AGENTS.md` | Codex, Cursor, Copilot (local) | **Yes** (file kind) | Shared [agents.md](https://agents.md/) memory; not a CI job |
+| `AGENTS.override.md` | Codex | **Yes** (file kind) | Codex-specific override |
 
-### 5.2 Claude Code + Claude Agent SDK
+### 5.2 Claude
 
-| Track | Paths / workflows |
-| --- | --- |
-| B | `CLAUDE.md`, `.claude/settings.json`, `.claude/rules/`, `.claude/agents/`, `.claude/skills/`, `.mcp.json` |
-| A | `collect-claude-code-action.yml` — `@claude` on issues/PRs |
-| A | `collect-claude-dispatch.yml` — `workflow_dispatch` / `repository_dispatch` (Port) |
-| A | `collect-claude-sdk.yml` + `scripts/claude-agent.mjs` |
-| A | `collect-claude-cli.yml` — `claude -p`, uploads `claude-result.json` artifact |
+| File | Relates to | Collect? | Why |
+| --- | --- | --- | --- |
+| `collect-claude-code-action.yml` | `@claude` triggers | **Yes** (CI agent) | `anthropics/claude-code-action` |
+| `collect-claude-dispatch.yml` | Port / `workflow_dispatch` | **Yes** (CI agent) | Same action; Port can dispatch |
+| `collect-claude-sdk.yml` | `scripts/claude-agent.mjs` | **Yes** (CI agent) | Strong sign: SDK script in `run:` |
+| `scripts/claude-agent.mjs` | `collect-claude-sdk.yml` | **Yes** (agent code) | Entry script named by workflow |
+| `collect-claude-cli.yml` | artifact `claude-result.json` | **Yes** (CI agent) | `claude -p` headless CLI |
+| `CLAUDE.md` | Claude Code (any runner) | **Yes** (file kind) | Memory; does not start CI alone |
+| `.claude/settings.json` | Claude Code | **Yes** (file kind) | Permissions |
+| `.claude/rules/no-secrets.md` | Claude Code | **Yes** (file kind) | Project rules |
+| `.claude/skills/open-pr/SKILL.md` | Claude in CI checkout | **Yes** (skill) | Loaded when Claude runs here |
+| `.claude/agents/reviewer.md` | Claude in CI checkout | **Yes** (sub-agent) | Same |
+| `.mcp.json` | Claude SDK / Claude Code | **Yes** (MCP) | Server names and commands; no secret values |
 
-### 5.3 GitHub Copilot + VS Code prompts
+### 5.3 Copilot and VS Code
 
-| Track | Paths / workflows |
-| --- | --- |
-| B | `.github/copilot-instructions.md`, `.github/instructions/`, `.github/agents/*.agent.md`, `.agents/skills/` |
-| B | `.github/prompts/*.prompt.md` (VS Code prompt files) |
-| A (medium) | `copilot-setup-steps.yml` — environment only |
-| A (medium) | `collect-copilot-assign.yml` — assigns `copilot-swe-agent[bot]` |
+| File | Relates to | Collect? | Why |
+| --- | --- | --- | --- |
+| `.github/copilot-instructions.md` | Copilot in GitHub/IDE | **Yes** (file kind) | Default repo instructions |
+| `.github/instructions/testing.instructions.md` | Copilot | **Yes** (file kind) | Path-scoped instructions |
+| `.github/agents/pr-fixer.agent.md` | Copilot custom agent | **Yes** (file kind) | Agent definition markdown |
+| `.agents/skills/pr-summary/SKILL.md` | Copilot / Codex skills | **Yes** (file kind) | Shared skills folder pattern |
+| `.github/prompts/fix-tests.prompt.md` | VS Code Copilot | **Yes** (file kind) | Prompt file |
+| `copilot-setup-steps.yml` | Copilot coding agent | **Yes** (medium) | Environment job name is fixed |
+| `collect-copilot-assign.yml` | `copilot-swe-agent[bot]` | **Yes** (medium) | Assign trigger only |
 
-### 5.4 Cursor
+### 5.4 Cursor, Codex, Gemini
 
-| Track | Paths / workflows |
-| --- | --- |
-| B | `.cursor/rules/*.mdc`, `.cursor/mcp.json` |
-| A | `collect-cursor-cli.yml` — `agent -p` with `CURSOR_API_KEY` |
+| File | Relates to | Collect? | Why |
+| --- | --- | --- | --- |
+| `.cursor/rules/registry-example.mdc` | Cursor IDE | **Yes** (file kind) | Rules |
+| `.cursor/mcp.json` | Cursor | **Yes** (file kind) | MCP config |
+| `collect-cursor-cli.yml` | `CURSOR_API_KEY` | **Yes** (CI agent) | `agent -p` on runner |
+| `.codex/config.toml` | Codex | **Yes** (file kind) | Project config |
+| `.github/codex/prompts/review.md` | `collect-codex-action.yml` | **Yes** (file kind + prompt) | Named by workflow |
+| `collect-codex-action.yml` | PR events | **Yes** (CI agent) | `openai/codex-action` |
+| `GEMINI.md` | Gemini CLI | **Yes** (file kind) | Context file |
+| `.gemini/settings.json` | Gemini CLI | **Yes** (file kind) | CLI settings |
+| `collect-gemini-cli.yml` | comments / PR | **Yes** (CI agent) | `run-gemini-cli` action |
 
-### 5.5 Codex
+### 5.5 SDK scripts (CI)
 
-| Track | Paths / workflows |
-| --- | --- |
-| B | `.codex/config.toml`, `.github/codex/prompts/` |
-| A | `collect-codex-action.yml` — `openai/codex-action` |
+| File | Relates to | Collect? | Why |
+| --- | --- | --- | --- |
+| `collect-vercel-ai-sdk.yml` | `scripts/vercel-agent.mjs` | **Yes** (CI agent) | Runs Vercel `ai` ToolLoopAgent |
+| `scripts/vercel-agent.mjs` | `collect-vercel-ai-sdk.yml` | **Yes** (agent code) | Strong SDK import |
+| `package.json` | SDK workflows | **No** alone | Medium confirm for `ai`, `@anthropic-ai/claude-agent-sdk` |
+| `collect-pydantic-ai.yml` | `scripts/pydantic_agent.py` | **Yes** (CI agent) | `workflow_dispatch` + SDK script |
+| `scripts/pydantic_agent.py` | `collect-pydantic-ai.yml` | **Yes** (agent code) | `pydantic_ai.Agent` |
+| `requirements.txt` | `collect-pydantic-ai.yml` | **No** alone | Medium confirm for `pydantic-ai` |
 
-### 5.6 Gemini CLI
+### 5.6 GitHub Agentic Workflows
 
-| Track | Paths / workflows |
-| --- | --- |
-| B | `GEMINI.md`, `.gemini/settings.json` |
-| A | `collect-gemini-cli.yml` — do not enable `GEMINI_CLI_TRUST_WORKSPACE` on untrusted PR/comment triggers |
+| File | Relates to | Collect? | Why |
+| --- | --- | --- | --- |
+| `collect-github-aw.md` | `collect-github-aw.lock.yml` | **Yes** | Source prompt and metadata |
+| `collect-github-aw.lock.yml` | `.md` source | **Yes** (CI agent) | Compiled workflow GitHub runs |
 
-### 5.7 GitHub Agentic Workflows
-
-| Path | Role |
-| --- | --- |
-| `collect-github-aw.md` | Source prompt + frontmatter |
-| `collect-github-aw.lock.yml` | Compiled workflow GitHub runs |
-
-Collect **both** files. Port can use `workflow_dispatch` on the lock file.
-
-### 5.8 Ignore these — not agentic workflows
+### 5.7 Do not collect as CI agents (`ignore-*.yml`)
 
 The registry must **not** collect these jobs as agents.
 
@@ -198,14 +176,28 @@ The registry must **not** collect these jobs as agents.
 | `.github/workflows/ignore-pages.yml` | Static site | GitHub Pages |
 | `.github/workflows/ignore-pr-title.yml` | Policy gate | Checks the PR title |
 | `.github/workflows/ignore-job-named-agent.yml` | Name only | Job name is `agent`. It runs tests. |
-| `.github/workflows/ignore-plain-anthropic-call.yml` | Weak secret sign | One `curl` to the Anthropic API. No agent loop. |
-| `.github/workflows/ignore-claude-md-only.yml` | Rules file only | Prints `CLAUDE.md`. No agent step. |
+| `.github/workflows/ignore-plain-anthropic-call.yml` | One-shot API call | `ANTHROPIC_API_KEY` but no agent loop |
+| `.github/workflows/ignore-claude-md-only.yml` | Rules only | Prints `CLAUDE.md`; no engine step |
 | `.github/workflows/ignore-openai-key-in-tests.yml` | Test secret | `OPENAI_API_KEY: fake-for-tests` for unit tests |
 | `.gitlab-ci.yml` | Normal GitLab CI | Tests and image build only |
 
 ---
 
-## 6. Live run findings (Claude Code from Port)
+## 6. Example — how files chain together (Claude Agent SDK)
+
+Use this when you explain relations to the team.
+
+1. **Scanner opens** `.github/workflows/collect-claude-sdk.yml` and finds a **strong sign**: `run: node scripts/claude-agent.mjs`.
+2. **It collects the workflow** (triggers, permissions, secret names) as one **CI runtime agent** entity.
+3. **It opens** `scripts/claude-agent.mjs` because the workflow names that path. That file is **agent code** (model, tools, limits in code).
+4. **In the same repo checkout**, Claude loads **instruction files**: `CLAUDE.md`, `.claude/skills/open-pr/SKILL.md`, `.claude/agents/reviewer.md`, `.mcp.json`. Collect these as **linked assets** (file kind / skill / MCP), not as proof that CI runs.
+5. **It does not** register `ignore-claude-md-only.yml` as an agent: that job only prints `CLAUDE.md` and has no SDK, Action, or CLI step.
+
+Same pattern for Pydantic: `collect-pydantic-ai.yml` → `scripts/pydantic_agent.py`. For Vercel: `collect-vercel-ai-sdk.yml` → `scripts/vercel-agent.mjs`.
+
+---
+
+## 7. Live run findings (Claude Code from Port)
 
 A real `workflow_dispatch` on `collect-claude-dispatch.yml` with prompt `testing 123` **succeeds** but the reply is easy to miss:
 
@@ -215,7 +207,7 @@ A real `workflow_dispatch` on `collect-claude-dispatch.yml` with prompt `testing
 
 ---
 
-## 7. What can start an agent (triggers)
+## 8. What can start an agent (triggers)
 
 A Git event starts the workflow. The `on:` block shows the event.
 
@@ -224,6 +216,7 @@ A Git event starts the workflow. The `on:` block shows the event.
 | New comment | `on: issue_comment` | No (unless you post a comment with a GitHub App) | `collect-claude-code-action.yml` |
 | Mention in the comment | `if: contains(..., '@claude')` | No | same |
 | Pull request opened or updated | `on: pull_request` | No | `collect-codex-action.yml` |
+| Comment mention | `if: contains(..., '@ai-sdk')` | No | `collect-vercel-ai-sdk.yml` |
 | Issue labeled | `on: issues` + `types: [labeled]` | Indirect (add a label) | `collect-cursor-cli.yml` |
 | Issue assigned to an app agent | Assign `copilot-swe-agent[bot]` | Indirect | `collect-copilot-assign.yml` |
 | Manual button / API | `on: workflow_dispatch` | **Yes** | `collect-claude-dispatch.yml` |
@@ -235,7 +228,7 @@ If the agent starts **only** on an `@claude` comment, Port cannot start it in a 
 
 ---
 
-## 8. Runtimes (where the job runs)
+## 9. Runtimes (where the job runs)
 
 | Runtime | How you see it | Notes |
 | --- | --- | --- |
@@ -247,16 +240,17 @@ GitHub-hosted runners delete the disk at the end of the job. An agent transcript
 
 ---
 
-## 9. Claude Agent SDK package names (medium confirm)
+## 10. Package names (medium confirm)
 
-| Package | Language | Example |
+| Package | Language | Linked workflow |
 | --- | --- | --- |
-| `@anthropic-ai/claude-agent-sdk` | npm | `package.json` + `collect-claude-sdk.yml` |
-| `claude-agent-sdk` | Python | Not exemplified in this trimmed catalog |
+| `@anthropic-ai/claude-agent-sdk` | npm | `collect-claude-sdk.yml` |
+| `ai` (Vercel AI SDK) | npm | `collect-vercel-ai-sdk.yml` |
+| `pydantic-ai` | Python | `collect-pydantic-ai.yml` |
 
 ---
 
-## 10. How a scanner should walk this repository
+## 11. How a scanner should walk this repository
 
 Do this in order.
 
@@ -271,14 +265,12 @@ Do this in order.
 9. From the working folder, collect `.claude/skills/*/SKILL.md` and `.claude/agents/*.md`.
 10. Collect `.mcp.json` if it exists. Do not collect secret values.
 11. Also look for `.github/workflows/*.md` plus `*.lock.yml` (GitHub Agentic Workflows).
-12. Ingest instruction paths from `catalog/instruction-file-kinds.yaml` via file kind (Track B).
+12. Ingest instruction paths from `catalog/instruction-file-kinds.yaml` through GitHub file kind.
 13. Do **not** register a CI agent only because `AGENTS.md` or `CLAUDE.md` exists.
-
-A compact copy of these rules is in `catalog/retrieval-index.yaml`.
 
 ---
 
-## 11. How Port starts an agent (later work)
+## 12. How Port starts an agent (later work)
 
 This repository only shows files. It does not start agents.
 
@@ -294,15 +286,15 @@ The job must report back by itself today (`report_work_item`). That glue is not 
 
 ---
 
-## 12. What this repository does not cover
+## 13. What this repository does not cover
 
 1. Port `report_work_item` glue after a CI run (recommended in Slack thread).
-2. Full list of third-party SDKs (LangChain, CrewAI, Jules, Droid, …) — out of scope for this catalog.
+2. Other SDKs (LangChain, CrewAI, Jules, Droid, …) — not exemplified here.
 3. GitLab Duo flows.
 
 ---
 
-## 13. How to check the mock labels
+## 14. How to check the mock labels
 
 From the repository root:
 
@@ -318,7 +310,7 @@ The test checks that:
 
 ---
 
-## 14. Sources
+## 15. Sources
 
 - [Spec: CI runtime agents for the Software Factory](https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37)
 - [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)

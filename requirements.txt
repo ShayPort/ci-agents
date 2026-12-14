@@ -1,2 +1,2 @@
-# Optional medium-sign confirm for Python Claude Agent SDK workflows (not used in this trimmed catalog).
-# claude-agent-sdk
+# Medium-sign confirm when a collect workflow runs these scripts.
+pydantic-ai

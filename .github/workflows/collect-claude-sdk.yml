@@ -16,7 +16,7 @@
 #     - .mcp.json
 #   medium_confirm:
 #     - package.json  # lists @anthropic-ai/claude-agent-sdk
-#   instruction_file_kinds: catalog/instruction-file-kinds.yaml (Claude paths; weak sign alone)
+#   instruction_file_kinds: catalog/instruction-file-kinds.yaml
 # Note: Read the run: path. Do not guess that the script is named agent.mjs.
 
 name: Claude Agent SDK
