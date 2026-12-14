@@ -282,13 +282,7 @@ The test checks that:
 
 ---
 
-## 12. Slack announcement draft
-
-Copy-ready text for **#proj-ai-registry-taskforce**: [docs/slack-registry-announcement.md](docs/slack-registry-announcement.md).
-
----
-
-## 13. Sources
+## 12. Sources
 
 - [Spec: CI runtime agents for the Software Factory](https://app.notion.com/p/4359be8ff7e381e89236dfe7bae75f37)
 - [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)
